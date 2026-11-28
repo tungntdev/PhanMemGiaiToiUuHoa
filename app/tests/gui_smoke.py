@@ -135,8 +135,14 @@ def main():
     ok("có bảng lặp có cấu trúc", any(k["loai"] == "bang" for k in kq["buoc"]))
     nhan = [w for w in app.buoc.inner.winfo_children()]
     ok("tab bảng lặp có thẻ bảng", len(nhan) >= 3)
+    app.tab.chon(1)
+    app.update()
+    def dem_con(w):
+        return 1 + sum(dem_con(c) for c in w.winfo_children())
+
+    ok("tab lời giải chi tiết có bài làm (đề bài, các bước, đáp số)", dem_con(app.lg.inner) >= 30)
     # 7. đổi sang bảng thô
-    app.tab.chon(2)
+    app.tab.chon(3)
     app.tab_buoc.chon(1)
     app.update()
     ok("văn bản thô có nội dung", "Bảng đơn hình" in app.log_txt.get("1.0", "end"))
@@ -146,7 +152,7 @@ def main():
         app.update()
     ok("dựng biểu mẫu 18 câu không lỗi", True)
     # 9. mục "Đề thi": dựng biểu mẫu, dán nguyên văn câu hỏi -> nhận dạng -> giải -> khung ĐÁP ÁN
-    for c in range(100, 112):
+    for c in range(100, 115):
         app.chon_cau(c)
         app.update()
     ok("dựng biểu mẫu 12 dạng Đề thi không lỗi", True)
@@ -175,13 +181,13 @@ def main():
     van = lambda: ml.t.get("1.0", "end")
     ok("bật chế độ dòng lệnh: ẩn giao diện đồ hoạ, hiện terminal", app.che_do_lenh and ml.winfo_ismapped() and not app.than.winfo_ismapped())
     ok("có lời chào và dấu nhắc", "chế độ dòng lệnh" in van() and ml.co_nhac and van().rstrip().endswith(">"))
-    ok("lời chào hiện sẵn danh sách đánh số", "CHỌN BÀI" in van() and "Đ11" in van() and "Thuật toán đơn hình" in van() and len(ml.ds_so) == 30)
+    ok("lời chào hiện sẵn danh sách đánh số", "CHỌN BÀI" in van() and "Đ14" in van() and "Thuật toán đơn hình" in van() and len(ml.ds_so) == 33)
     ml.chay_lenh("ds")
     ok("lệnh ds liệt kê dạng bài", van().count("CHỌN BÀI") >= 2)
     ml.chay_lenh("3")
     ok("gõ số 3 chọn bài thứ 3 trong danh sách", app.cau["id"] == ml.menu[2]["id"] and "Làm gì tiếp?" in van())
     ok("sau khi chọn có danh sách việc tiếp (1 = giai)", ml.ds_so.get(1) == "giai")
-    ml.chay_lenh("hai pha")
+    ml.chay_lenh("quy hoạch tuyến tính hai pha")
     ok("gõ từ khoá duy nhất khớp thì chọn luôn", app.cau["id"] == 2)
     ml.chay_lenh("newton")
     ok("từ khoá khớp nhiều bài thì liệt kê, giữ số thứ tự", "BÀI KHỚP" in van() and len(ml.ds_so) >= 3)

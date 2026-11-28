@@ -32,6 +32,8 @@ def tu_kiem_tra():
 def main():
     multiprocessing.freeze_support()
     if "--tu-kiem-tra" in sys.argv:
+        if sys.stdout is None:  # bản .exe không có cửa sổ console: ghi kết quả ra tệp cạnh .exe
+            sys.stdout = sys.stderr = open(os.path.join(os.path.dirname(sys.executable), "tu_kiem_tra.txt"), "w", encoding="utf-8")
         sys.exit(tu_kiem_tra())
     import tkinter
 

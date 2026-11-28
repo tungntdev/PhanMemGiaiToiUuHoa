@@ -313,6 +313,9 @@ def giai_dt_buoc_lap(d):
         except Exception:  # noqa: BLE001
             pass
     k.trang_thai(f"x^{so_buoc} = {_tuple(xk, dd)}", "tot")
+    from .de_thi import _loi_giai_cuc_tri
+
+    _loi_giai_cuc_tri(k, f, H, dau, pp, x0, _so(d, "eps", 1e-4), so_buoc, L, mu, hc, so_buoc=so_buoc)
     return k
 
 
@@ -416,6 +419,13 @@ def giai_dt_rang_buoc(d):
     else:
         kl = next((m for m in k.d["ket_qua"] if m["nhan"] == "Kết luận"), None)
         _dap_an(k, van_ban="Không xác định được nghiệm tối ưu." + (" " + kl["van_ban"] if kl and kl["van_ban"] else ""))
+    if pp == "fw":
+        from . import loi_giai
+
+        try:
+            loi_giai.frank_wolfe(k, d, ref[0] if ref is not None else None)
+        except Exception:  # noqa: BLE001
+            k.d["loi_giai"] = []
     return k
 
 

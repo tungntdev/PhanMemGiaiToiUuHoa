@@ -122,6 +122,7 @@ def giai_dt_cuc_tri(d):
     ls = []
     ten_pp = TEN_PP.get(pp, pp)
     ghi_them = []
+    L_qt = mu_qt = None
 
     nhat_ky.tieu_de(f"Phương pháp {ten_pp}")
     if pp == "gs":
@@ -142,6 +143,7 @@ def giai_dt_cuc_tri(d):
         if mu > 1e-12:
             ghi += f",  μ = {mu:.6g} (F lồi mạnh)"
         ghi_them.append(("Tham số của phương pháp quán tính", ghi))
+        L_qt, mu_qt = L, mu
         x, so_lap, ls = cau10_gradient.gradient_quan_tinh(H.F, H.grad, x0, L, mu if mu > 1e-12 else None, eps, max_lap)
     elif pp in ("dfp", "bfgs"):
         tim_t = None
@@ -216,7 +218,18 @@ def giai_dt_cuc_tri(d):
     elif H.n == 2 and len(ls) > 1:
         from .giai import _ve_ham_2_bien
         _ve_ham_2_bien(k, H, dau, ls, x, f"Quỹ đạo {ten_pp}", ten_pp)
+    _loi_giai_cuc_tri(k, f, H, dau, pp, x0, eps, max_lap, L_qt, mu_qt, bool(d.get("hieu_chinh", True)))
     return k
+
+
+def _loi_giai_cuc_tri(k, f, H, dau, pp, x0, eps, max_lap, L, mu, hieu_chinh, so_buoc=None):
+    """Lời giải chi tiết (tab riêng); lỗi ở phần trình bày không làm hỏng đáp án."""
+    from . import loi_giai
+
+    try:
+        loi_giai.cuc_tri(k, f, H, dau, pp, x0, eps, max_lap, L=L, mu=mu, hieu_chinh=hieu_chinh, so_buoc=so_buoc)
+    except Exception:  # noqa: BLE001
+        k.d["loi_giai"] = []
 
 
 # =============================================================== 102 / 103: QHTT
@@ -321,7 +334,18 @@ def giai_dt_co_so(d):
          "Khi nhiều khẳng định cùng đúng, chọn khẳng định mạnh nhất (đúng nhất): " + dap + ".")
     k.kq("Lập luận", van_ban="\n".join("• " + t for t in ly_do))
     k.trang_thai(f"Đáp án {dap}: {ten}", "tot")
+    _ghi_loi_giai(k, "co_so", q, A, b, c, J, dap, ten)
     return k
+
+
+def _ghi_loi_giai(k, loai, *a):
+    """Bài làm (tab riêng); lỗi ở phần trình bày không làm hỏng đáp án."""
+    from . import loi_giai
+
+    try:
+        getattr(loi_giai, loai)(k, *a)
+    except Exception:  # noqa: BLE001
+        k.d["loi_giai"] = []
 
 
 def _day_du(J, xB, N):
@@ -428,6 +452,7 @@ def giai_dt_vecto(d):
     k.kq("Các khẳng định đúng", van_ban="Quan hệ bao hàm: cực biên tối ưu ⊂ cực biên ⊂ phương án. Chọn khẳng định mạnh nhất đúng: " + dap + ".")
     k.kq("Lập luận", van_ban="\n".join("• " + t for t in ly_do))
     k.trang_thai(f"Đáp án {dap}: {ten}", "tot")
+    _ghi_loi_giai(k, "vecto", q, A, b, c, xs, ghi_bu)
     return k
 
 
@@ -440,9 +465,10 @@ def giai_dt_mot_bien(d):
     eps = _so(d, "eps", 1e-4)
     dd = _so_chu_so(eps)
     v = H.bien[0]
-    G = lambda t: dau * H.F([t])  # noqa: E731
-    G1 = lambda t: dau * float(H.grad([t])[0])  # noqa: E731
-    G2 = lambda t: dau * float(H.hess([t])[0, 0])  # noqa: E731
+    _ghi_loi_giai(k, "mot_bien", f, H, dau, a, b, eps)
+    G = lambda t: H.F([t])  # noqa: E731  (H đã là hàm cần CỰC TIỂU HOÁ: dau·f)
+    G1 = lambda t: float(H.grad([t])[0])  # noqa: E731
+    G2 = lambda t: float(H.hess([t])[0, 0])  # noqa: E731
     xs = np.linspace(a, b, 20001)
     with np.errstate(all="ignore"):
         g1 = np.array([G1(t) for t in xs])
@@ -499,7 +525,8 @@ def giai_dt_mot_bien(d):
         k.kq("ĐÁP ÁN", van_ban=f"Có {len(noi)} điểm {dau_hieu} địa phương (F′ = 0) trong [{a:g}, {b:g}]:  "
              + ";  ".join(f"x ≈ {_fmt(xc, dd)} (F ≈ {dau * G(xc):.6g})" for _, xc, _ in noi) + ".", noi_bat=True)
     else:
-        k.kq("ĐÁP ÁN", van_ban=f"Không có điểm {dau_hieu} địa phương nào có F′ = 0 trong ({a:g}, {b:g}); chỉ có {dau_hieu} tại biên (xem bên dưới).", noi_bat=True)
+        k.kq("ĐÁP ÁN", rf"x^{{*}} pprox {_fmt(toan_cuc[1], dd)}\;\;(	ext{{{dau_hieu} tại {toan_cuc[0]} (F′ ≠ 0): giá trị {'nhỏ' if dau == 1 else 'lớn'} nhất trên đoạn}}),\quad F(x^{{*}}) pprox {dau * G(toan_cuc[1]):.6g}", noi_bat=True)
+        k.kq("Nhận xét", van_ban=f"Không có điểm {dau_hieu} địa phương nào có F′ = 0 trong ({a:g}, {b:g}); chỉ có {dau_hieu} tại biên (xem bên dưới).")
     for kieu, xc, xl in bien:
         k.kq(f"{dau_hieu.capitalize()} tại {kieu}", van_ban=f"x = {_fmt(xc, dd)},  F = {dau * G(xc):.8g}  (F" + (" giảm" if dau == 1 else " tăng") + " dần khi tiến vào biên này; đây là điểm "
              + dau_hieu + " của bài toán trên đoạn nhưng F′ ≠ 0).")
@@ -589,9 +616,9 @@ def giai_dt_tong_g(d):
     k.kq("Hàm đối ngẫu", r"q(\lambda,\mu) = \inf_{x} L(x,\lambda,\mu) = -\lambda" + ("" if cs == "1" else r"\," + cs) + r" + \sum_{i=1}^{n}\inf_{x_i}\left\{ g(x_i) + (\lambda-\mu_i)\,x_i \right\}")
     k.kq("Bài toán đối ngẫu (D)", r"\max_{\lambda\in\mathbb{R},\;\mu\ge 0}\; q(\lambda,\mu)", noi_bat=True)
     k.kq("Điều kiện KKT (P)",
-         r"g'(x_i) + \lambda - \mu_i = 0,\quad \mu_i \ge 0,\quad x_i \ge 0,\quad \mu_i x_i = 0\;(i=1..n),\quad \sum_{i=1}^{n} x_i = " + cs,
+         r"\begin{cases} g'(x_i) + \lambda - \mu_i = 0 \\ \mu_i \ge 0,\;\; x_i \ge 0,\;\; \mu_i x_i = 0\;\;(i=1,\ldots,n) \\ \sum_{i=1}^{n} x_i = " + cs + r"\end{cases}",
          noi_bat=True)
-    k.kq("Với g đã cho", r"g'(x_i) = " + _tex(g1.subs(t, sp.Symbol("x_i"))) + r",\quad\text{tức }\; " + _tex(g1.subs(t, sp.Symbol("x_i"))) + r" + \lambda - \mu_i = 0")
+    k.kq("Với g đã cho", r"\begin{cases} g'(x_i) = " + _tex(g1.subs(t, sp.Symbol("x_i"))) + r" \\ " + _tex(g1.subs(t, sp.Symbol("x_i"))) + r" + \lambda - \mu_i = 0 \end{cases}")
     k.kq("Điều kiện đủ & hiệu lực", van_ban="Ràng buộc tuyến tính → điều kiện Slater suy yếu thoả (có điểm xᵢ = c/n > 0) → KKT là điều kiện CẦN VÀ ĐỦ của tối ưu; "
          "đối ngẫu mạnh: giá trị (P) = giá trị (D).")
 
@@ -669,12 +696,34 @@ def giai_dt_tong_g(d):
              bang={"tieu_de": ["f", "x"], "dong": [[f"{a_:.8g}", str(list(b_))] for a_, b_ in ds_]}, noi_bat=True)
         k.canh_bao("f không lồi nên KKT chỉ là điều kiện cần; dưới đây là kết quả số, cần xét thêm để khẳng định cực trị toàn cục.")
         k.trang_thai("Bài toán không lồi", "canh_bao")
+    _ghi_loi_giai(k, "tong_g", gt, t, A, a_so, c_so, n, cs, g1, g2, loi, chat, a_s is not None)
     return k
 
 
 # =============================================================== 100: nhận dạng câu hỏi dán nguyên văn
 _RE_EPS = re.compile(r"(?:ε|eps(?:ilon)?|sai\s*số)\s*[=:]?\s*([0-9]+(?:\.[0-9]+)?(?:\s*[eE]\s*[-+]?\d+|\s*\^\s*\{?\s*-?\d+\s*\}?|\s*[*×x]\s*10\s*\^\s*\{?\s*-?\d+\s*\}?)?)", re.I)
 _RE_X0 = re.compile(r"(?:x\s*(?:\^|_)?\s*\{?\s*0\s*\}?|x₀|x⁰|xấp\s*xỉ\s*đầu|điểm\s*xuất\s*phát|diem\s*xuat\s*phat)\s*[=:]?\s*(\([^()]*\)|\[[^\[\]]*\])", re.I)
+_SAO = r"\s*(?:\^\s*\{?\s*\*\s*\}?|\*)?"  # x* / x^* / x^{*}
+
+
+def _tach_rang_buoc_dau(raw):
+    """'x1 >= 0, x2 >= 0' -> hai dòng;  'xj >= 0, j = 1,2,...,5' -> x1 >= 0 … x5 >= 0 (dùng cho bài toán có ràng buộc)."""
+    ra = []
+    for d_ in raw.split("\n"):
+        m = re.match(r"\s*x\s*_?\{?\s*[jJ]\s*\}?\s*(>=|≥|\\ge)\s*0\s*[,;(]?\s*(?:với\s*)?j\s*=\s*([^)\n]*)", d_)
+        if m:
+            so_ = [int(t) for t in re.findall(r"\d+", m.group(2))]
+            if so_:
+                ra += [f"x{i} >= 0" for i in range(1, max(so_) + 1)]
+                continue
+        phan = [p.strip() for p in re.split(r"[,;]\s*(?=x\s*_?\{?\d)", d_)]
+        if len(phan) > 1 and all(re.fullmatch(r"x\s*_?\{?\d+\}?\s*(?:>=|<=|≥|≤|\\ge|\\le)\s*-?\d+(?:\.\d+)?\.?", p) for p in phan):
+            ra += [p.rstrip(".") for p in phan]
+            continue
+        ra.append(d_)
+    return "\n".join(ra)
+
+
 _RE_DOAN = re.compile(r"(?:đoạn|doan|khoảng|khoang|trên|trong)?\s*\[\s*([^\[\],;]+?)\s*[,;]\s*([^\[\],;]+?)\s*\]")
 
 
@@ -697,7 +746,8 @@ def _cat_ham(text):
     m = re.search(r"(?<![A-Za-z0-9_])[A-Za-z]\s*(?:\([^()]*\))?\s*=\s*", text)
     if not m:
         return None
-    rest = text[m.end():]
+    rest = text[m.end():].lstrip()
+    rest = rest.split("\n")[0]  # hàm mục tiêu nằm trên một dòng (các dòng sau là ràng buộc / dữ kiện)
     cat = re.search(r"(?:\s*[,;]\s*|\s+)(?=(?:với|voi|xấp|xap|điểm\s*xuất|diem\s*xuat|x\s*(?:\^|_)?\s*\{?\s*0|x₀|x⁰|sai\s*số|ε|eps|→|->|\\to|\bmin\b|\bmax\b|\bcho\b|tìm|trên|trong|đoạn|có\s+phương|có\b|hãy|\bhỏi\b|xét|\bthì\b|\blà\b|\?))", rest, re.I)
     bt = rest[: cat.start()] if cat else rest
     loai = "min"
@@ -743,14 +793,28 @@ def nhan_dang(text):
     la_qhtt = bool(re.search(r"qhtt|quy\s*hoạch\s*tuyến\s*tính|đơn\s*hình", t)) or (re.search(r"→\s*max|→\s*min|->\s*(?:max|min)", t) and re.search(r"x\s*_?\{?j\}?\s*≥|x_j|x_j\s*>=", t))
     if la_qhtt or re.search(r"ma\s*trận\s*b|vector\s*x|vectơ\s*x|véc\s*tơ\s*x", t):
         fake = {"truong": [{"id": i, "nhan": i} for i in ("f", "loai", "rang_buoc", "bien_tu_do", "co_so", "vecto_x", "so_buoc")]}
-        txt = re.sub(r"(?i)(?:vector|vectơ|véc\s*tơ|vecto)\s*x\s*=", "vectox =", raw)
+        txt = re.sub(r"(?i)(?:vector|vectơ|véc\s*tơ|vecto)\s*x" + _SAO + r"\s*=", "vectox =", raw)
+        # dòng lời dẫn (a. Giải…, b) Lập…, Xuất phát từ…) không phải công thức: bỏ để bộ đọc đề không nhầm
+        txt = "\n".join(d_ for d_ in txt.split("\n")
+                        if not re.match(r"\s*(?:\(?[a-hA-H][.)]\s+[^\d(]|xuất\s*phát|xuat\s*phat|tìm\s|hãy\s|giải\s)", d_, re.I) or re.search(r"[<>≤≥]=?|=\s*-?\d", d_))
         txt = re.sub(r"(?i)ma\s*trận\s*B\s*=", "cơsở =", txt)
         gt, da_nhan, cb = doc_de_bai.phan_tich(txt, fake)
         canh_bao += [c for c in cb if "Không hiểu dòng" not in c]  # dòng chữ mô tả đề (không phải công thức) thì bỏ qua
         gt["rang_buoc"] = [r_ for r_ in gt.get("rang_buoc", []) if not re.search(r"\bx\s*_?\{?j\}?\b", r_)]  # "xj ≥ 0, j = 1..n"
         co_ban = bool(re.search(r"biến\s*vào|biến\s*ra|bước\s*đơn\s*hình|bảng\s*đơn\s*hình|xoay", t))
+        mxp = re.search(r"xuất\s*phát\s*từ\s*(?:phương\s*án(?:\s*cực\s*biên)?|cơ\s*sở)[^=(\n]*?=?\s*(\([^()]*\)|\{[^{}]*\}|(?:A\s*_?\{?\d+\}?\s*[,;]?\s*)+)", raw, re.I)
+        dau_ro = [r_ for r_ in gt.get("rang_buoc", []) if re.fullmatch(r"\s*x_?\{?\d+\}?\s*(?:<=|>=|\\le|\\ge|≤|≥)\s*0\s*", r_)]
+        if dau_ro and any(re.search(r"<=|\\le|≤", r_) for r_ in dau_ro):
+            gt["dau_mac_dinh"] = "tu_do"  # có ghi dấu riêng từng ẩn (kiểu giáo trình): ẩn không ghi dấu là tùy ý
+            ghi.append("ẩn không ghi ràng buộc dấu được hiểu là có dấu tùy ý (dạng tổng quát)")
+        if mxp and not (co_ban and re.search(r"cơ\s*sở", mxp.group(0), re.I)):
+            gt["co_so"] = mxp.group(1).strip("{}")
+            gt["phuong_phap"] = "M"
+            ghi.append("QHTT — giải bằng bảng đơn hình xuất phát từ cơ sở / phương án cực biên cho trước")
+            return 112, gt, ghi, canh_bao
         if re.search(r"ma\s*trận\s*b|cơ\s*sở", t):
-            mb = re.search(r"B\s*=\s*\(([^()]*)\)", raw) or re.search(r"cơ\s*sở[^:=\n(]*[:=]\s*\(?([^\n)]*)\)?", raw, re.I)
+            mb = (re.search(r"B\s*=\s*\(([^()]*)\)", raw) or re.search(r"cơ\s*sở[^:=\n(]*[:=]\s*\(?([^\n)]*)\)?", raw, re.I)
+                  or re.search(r"cơ\s*sở\s*(?:J\s*=\s*)?\{?\s*((?:A\s*_?\{?\d+\}?\s*[,;]?\s*)+)", raw, re.I))
             if mb:
                 gt["co_so"] = mb.group(1)
             if co_ban:
@@ -760,20 +824,32 @@ def nhan_dang(text):
                 return 110, gt, ghi, canh_bao
             ghi.append("QHTT — phân loại cơ sở")
             return 102, gt, ghi, canh_bao
-        mx = re.search(r"(?:vector|vectơ|véc\s*tơ|vecto)\s*x\s*=\s*(\([^()]*\))", raw, re.I)
-        if mx:
+        mx = re.search(r"(?:vector|vectơ|véc\s*tơ|vecto)\s*x" + _SAO + r"\s*=\s*(\([^()]*\))", raw, re.I)
+        doi_ngau_ = bool(re.search(r"đối\s*ngẫu|doi\s*ngau", t))
+        if mx and not (doi_ngau_ and re.search(r"độ\s*lệch\s*bù|cặp\s*ràng\s*buộc|tìm\s*(?:phương\s*án|nghiệm)", t)):
             gt["vecto_x"] = mx.group(1)
             ghi.append("QHTT — phân loại vectơ (phương án / cực biên / tối ưu)")
             return 103, gt, ghi, canh_bao
-        ghi.append("QHTT — nghiệm tối ưu, bài toán đối ngẫu, phương án cực biên")
-        return 109, gt, ghi, canh_bao
+        ms = mx or re.search(r"\bx\s*(?:\^\s*\{?\s*\*\s*\}?|\*|⁰|\^\s*\{?0\}?)\s*=\s*(\([^()]*\))", raw)
+        if doi_ngau_ and (re.search(r"độ\s*lệch\s*bù|cặp\s*ràng\s*buộc", t) or ms):
+            if ms:
+                gt["vecto_x"] = ms.group(1)
+            ghi.append("QHTT — bài toán đối ngẫu, cặp ràng buộc đối ngẫu, định lý độ lệch bù")
+            return 113, gt, ghi, canh_bao
+        if re.search(r"bao\s*nhiêu\s*phương\s*án|các\s*phương\s*án\s*cực\s*biên|liệt\s*kê|vô\s*nghiệm\s*hay|không\s*giới\s*nội", t):
+            ghi.append("QHTT — nghiệm tối ưu, bài toán đối ngẫu, phương án cực biên")
+            return 109, gt, ghi, canh_bao
+        gt["phuong_phap"] = "hai_pha" if re.search(r"hai\s*pha", t) else "M"
+        gt["doi_ngau"] = True
+        ghi.append("QHTT — giải bằng bảng đơn hình (" + ("hai pha" if gt["phuong_phap"] == "hai_pha" else "phương pháp M") + ") kèm bài toán đối ngẫu")
+        return 112, gt, ghi, canh_bao
     # ---- bài toán có ràng buộc (hàm phi tuyến)
     co_rb = bool(re.search(r"ràng\s*buộc|với\s*điều\s*kiện|thỏa\s*mãn|thoả\s*mãn|\bs\.?\s?t\.?\b|subject", t)) or len(re.findall(r"(?:<=|>=|≤|≥)", raw)) >= 1
     diem = re.search(r"(?:tại\s*(?:điểm\s*)?|điểm\s*|\bx\s*=\s*)(\([^()]*\))", raw, re.I)
     if co_rb and not re.search(r"gauss|newton\s*để\s*tìm\s*cực\s*tiểu\s*của\s*hàm", t):
         fake = {"truong": [{"id": i, "nhan": i} for i in ("f", "loai", "rang_buoc", "x0", "eps", "vecto_x")]}
         # tách "… với ràng buộc A, B." thành các dòng riêng để bộ phân tích đề đọc được
-        txt2 = re.sub(r"\s*,?\s*(?:với\s*(?:ràng\s*buộc|điều\s*kiện)|thỏa\s*mãn|thoả\s*mãn)\s*[:：]?\s*", "\n", raw, flags=re.I)
+        txt2 = re.sub(r"\s*,?\s*(?:với\s*(?:ràng\s*buộc|điều\s*kiện)|thỏa\s*mãn|thoả\s*mãn)\s*[:：]?\s*", "\n", _tach_rang_buoc_dau(raw), flags=re.I)
         txt2 = re.sub(r"(?<=[\d\)a-z])\.\s+(?=[A-ZĐÂÊÔƠƯ])|\?\s+", "\n", txt2)
         txt2 = re.sub(r"\s*[,;]\s*(?=(?:ε|eps|epsilon|sai\s*số|x\s*(?:\^|_)?\s*\{?0\}?)\s*[=:])", "\n", txt2, flags=re.I)
         gt, da_nhan, cb = doc_de_bai.phan_tich(txt2, fake)
@@ -788,6 +864,9 @@ def nhan_dang(text):
                 gt.setdefault("vecto_x", diem.group(1) if diem else "")
                 ghi.append("bài toán có ràng buộc — kiểm tra điểm KKT / tối ưu")
                 return 111, gt, ghi, canh_bao
+            if re.search(r"kkt", t) and not re.search(r"slater|frank|wolfe|rosen|chắn|beale", t):
+                ghi.append("bài toán có ràng buộc — giải bằng điều kiện KKT (xét các trường hợp ràng buộc hoạt)")
+                return 114, gt, ghi, canh_bao
             for tu, pp in ((r"frank|wolfe", "fw"), (r"rosen|murtagh|sargent|\brms\b", "rms"), (r"hàm\s*chắn|barrier|chắn", "barrier"), (r"beale|toàn\s*phương", "beale"),
                            (r"newton", "newton_dt"), (r"slater|kkt|lồi", "kkt")):
                 if re.search(tu, t):
@@ -875,3 +954,8 @@ GIAI_DT = {
 from . import de_thi_mo_rong as _mo_rong  # noqa: E402
 
 GIAI_DT.update(_mo_rong.GIAI_DT)
+
+# các dạng theo tài liệu tham khảo (mã 112-114) nằm ở de_thi_bo_sung.py
+from . import de_thi_bo_sung as _bo_sung  # noqa: E402
+
+GIAI_DT.update(_bo_sung.GIAI_DT)

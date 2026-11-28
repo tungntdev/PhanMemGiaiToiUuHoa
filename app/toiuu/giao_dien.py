@@ -433,7 +433,7 @@ class UngDung(tk.Tk):
         phai = self.col_kq
         dau = tk.Frame(phai, bg=NEN)
         dau.pack(fill="x", pady=(0, 8))
-        self.tab = ThanhTab(dau, ["Kết quả", "Đồ thị", "Các bước lặp"], self._chon_tab)
+        self.tab = ThanhTab(dau, ["Kết quả", "Lời giải chi tiết", "Đồ thị", "Các bước lặp"], self._chon_tab)
         self.tab.pack(side="left")
         self.lb_gio = tk.Label(dau, text="", bg=NEN, fg=MO, font=PHONG["nho"])
         self.lb_gio.pack(side="right", padx=6)
@@ -443,7 +443,8 @@ class UngDung(tk.Tk):
         self.dt = ScrollFrame(self.trang)
         self.log_khung = tk.Frame(self.trang, bg=NEN)
         self._tao_trang_buoc()
-        self.cac_trang = [self.kq, self.dt, self.log_khung]
+        self._tao_trang_loi_giai()
+        self.cac_trang = [self.kq, self.lg_khung, self.dt, self.log_khung]
         self.kq.pack(fill="both", expand=True)
         self.trang.bind("<Configure>", self._khi_kq_doi)
 
@@ -470,6 +471,17 @@ class UngDung(tk.Tk):
         self.log_txt.configure(yscrollcommand=sy.set, xscrollcommand=sx.set)
         self.log_txt.pack(side="left", fill="both", expand=True)
         self.buoc.pack(fill="both", expand=True)
+
+    def _tao_trang_loi_giai(self):
+        """Tab "Lời giải chi tiết": lời giải trình bày từng bước như làm bài trên giấy."""
+        self.lg_khung = tk.Frame(self.trang, bg=NEN)
+        bar = tk.Frame(self.lg_khung, bg=NEN)
+        bar.pack(fill="x", pady=(0, 8))
+        tk.Label(bar, text="Trình bày từng bước như làm bài trên giấy", bg=NEN, fg=MO, font=PHONG["nho"]).pack(side="left", padx=4)
+        Nut(bar, "Lưu .txt", self.luu_loi_giai, kieu="phu", phong="nho_dam", ngang=14, doc=7, ban_kinh=10, nen_ngoai=NEN).pack(side="right")
+        Nut(bar, "Sao chép", self.sao_chep_loi_giai, kieu="phu", phong="nho_dam", ngang=14, doc=7, ban_kinh=10, nen_ngoai=NEN).pack(side="right", padx=6)
+        self.lg = ScrollFrame(self.lg_khung)
+        self.lg.pack(fill="both", expand=True)
 
     def _chon_buoc(self, i):
         self.buoc.pack_forget()
@@ -1004,7 +1016,9 @@ class UngDung(tk.Tk):
         self.buoc.xoa()
         self._thong_bao_trong(self.buoc.inner, "Chưa có bước lặp", "Các bước lặp (bảng đơn hình, Newton…) sẽ hiện thành bảng ô lưới sau khi giải.")
         self.log_txt.delete("1.0", "end")
-        self.tab.dat_ten(1, "Đồ thị")
+        self.lg.xoa()
+        self._thong_bao_trong(self.lg.inner, "Chưa có lời giải", "Sau khi giải, lời giải chi tiết từng bước (công thức, thay số, bảng đơn hình, bảng lặp, kết luận) hiện ở đây.")
+        self.tab.dat_ten(2, "Đồ thị")
 
     def _thong_bao_trong(self, cha, tieu, mo_ta_):
         c = the(cha)
@@ -1039,6 +1053,10 @@ class UngDung(tk.Tk):
                 break
         img = anh_tk(ppm)
         self.anh_giu.append(img)
+        if w > rong + 4:  # công thức dài hơn khung: cho cuộn ngang thay vì bị cắt mất phần cuối
+            cn = CuonNgang(cha, nen=nen)
+            tk.Label(cn.inner, image=img, bg=nen, bd=0).pack(anchor="w")
+            return cn
         return tk.Label(cha, image=img, bg=nen, bd=0)
 
     def _khoi_toan(self, cha, latex, nen=THE, rong=520, co=15):
@@ -1048,7 +1066,7 @@ class UngDung(tk.Tk):
             if lb is None:
                 nd = ht.latex_sang_van_ban(nd) if loai == "toan" else nd
                 lb = tk.Label(cha, text=nd, font=PHONG["mono"], bg=nen, fg=CHU, justify="left", anchor="w", wraplength=rong)
-            lb.pack(anchor="w", pady=1)
+            lb.pack(anchor="w", pady=1, **({"fill": "x"} if isinstance(lb, CuonNgang) else {}))
 
     def _bang(self, cha, b, nen):
         khung = tk.Frame(cha, bg=VIEN, padx=1, pady=1)
@@ -1090,6 +1108,7 @@ class UngDung(tk.Tk):
             self._dat_log(kq.get("log", ""))
             self._ve_buoc(kq)
             self._ve_do_thi({})
+            self._ve_loi_giai(kq)
             return
         # ---------- đầu trang
         c = the(f)
@@ -1145,6 +1164,7 @@ class UngDung(tk.Tk):
         self._dat_log(kq.get("log", ""))
         self._ve_buoc(kq)
         self._ve_do_thi(kq)
+        self._ve_loi_giai(kq)
 
     # ------------------------------------------------------------ các bước lặp dạng bảng lưới
     def _dat_log(self, log):
@@ -1177,8 +1197,12 @@ class UngDung(tk.Tk):
         c = the(cha)
         c.pack(fill="x", padx=(0, 4), pady=(0, 10))
         tk.Label(c, text=b["tieu_de"], font=PHONG["dam"], bg=THE, fg=CHU, anchor="w").pack(fill="x", padx=16, pady=(12, 8))
+        self._luoi_bang(c, b)
+
+    def _luoi_bang(self, c, b, padx=16):
+        """Vẽ bảng b (cot, dong, kieu_dong, truc) thành lưới ô có cuộn ngang, đặt trong khung c."""
         cn = CuonNgang(c)
-        cn.pack(fill="x", padx=16, pady=(0, 14))
+        cn.pack(fill="x", padx=padx, pady=(0, 14))
         lai = tk.Frame(cn.inner, bg=VIEN, padx=1, pady=1)
         lai.pack()
         cot, dong = b["cot"], b["dong"][:GIOI_HAN_DONG]
@@ -1200,12 +1224,109 @@ class UngDung(tk.Tk):
                 tk.Label(lai, text=o, bg=nen, fg=chu, font=phong, padx=12, pady=6, anchor="e" if so else "w", justify="right" if so else "left",
                          wraplength=280).grid(row=i + 1, column=j, sticky="nsew", padx=(0, 1), pady=(0, 1))
         if len(b["dong"]) > GIOI_HAN_DONG:
-            tk.Label(c, text=f"… còn {len(b['dong']) - GIOI_HAN_DONG} dòng nữa — xem đầy đủ ở “Văn bản thô”.", font=PHONG["nho"], bg=THE, fg=MO).pack(anchor="w", padx=16, pady=(0, 10))
+            tk.Label(c, text=f"… còn {len(b['dong']) - GIOI_HAN_DONG} dòng nữa — xem đầy đủ ở “Văn bản thô”.", font=PHONG["nho"], bg=THE, fg=MO).pack(anchor="w", padx=padx, pady=(0, 10))
+
+    # ------------------------------------------------------------ lời giải chi tiết
+    def _ve_loi_giai(self, kq):
+        """Bài làm như giấy thi: ĐỀ BÀI → các bước giải → ĐÁP SỐ."""
+        self.lg.xoa()
+        f = self.lg.inner
+        khoi = kq.get("loi_giai") or []
+        if not khoi:
+            self._thong_bao_trong(f, "Không có lời giải chi tiết", kq.get("loi", "") if not kq.get("ok") else "Dạng bài này chưa có lời giải từng bước.")
+            return
+        rong = max(360, self.kq.winfo_width() - 100)
+        the_ = the(f)
+        the_.pack(fill="x", padx=(0, 4), pady=(0, 10))
+        trang = tk.Frame(the_, bg=THE)
+        trang.pack(fill="x", padx=22, pady=(10, 18))
+        cur = trang  # khung hiện tại (mỗi "Bước" là một khung riêng để dễ nhìn)
+
+        for b in khoi:
+            loai = b.get("loai")
+            if loai == "de":
+                h = tk.Frame(trang, bg=CHINH_NHAT)
+                h.pack(fill="x", pady=(4, 10))
+                tk.Frame(h, bg=CHINH, width=5).pack(side="left", fill="y")
+                noi = tk.Frame(h, bg=CHINH_NHAT)
+                noi.pack(side="left", fill="x", expand=True, padx=14, pady=10)
+                tk.Label(noi, text="ĐỀ BÀI", font=PHONG["nho_dam"], bg=CHINH_NHAT, fg=CHINH).pack(anchor="w", pady=(0, 4))
+                for d_ in b["dong"]:
+                    if d_.get("latex"):
+                        self._khoi_toan(noi, d_["latex"], CHINH_NHAT, rong - 50, 15)
+                    else:
+                        tk.Label(noi, text=d_.get("van_ban", ""), font=PHONG["thuong"], bg=CHINH_NHAT, fg=CHU, anchor="w", justify="left", wraplength=rong - 50).pack(anchor="w", pady=1)
+                ban = tk.Frame(trang, bg=THE)
+                ban.pack(fill="x", pady=(4, 2))
+                tk.Label(ban, text="BÀI LÀM", font=PHONG["muc"], bg=THE, fg=CHU).pack(side="left")
+                tk.Frame(ban, bg=VIEN, height=2).pack(side="left", fill="x", expand=True, padx=(12, 0), pady=(10, 0))
+                cur = trang
+            elif loai == "muc":
+                cur = tk.Frame(trang, bg=THE)
+                cur.pack(fill="x", pady=(14, 0))
+                hang = tk.Frame(cur, bg=THE)
+                hang.pack(fill="x")
+                tk.Label(hang, text=b["van_ban"], font=PHONG["dam"], bg=THE, fg=CHINH, anchor="w", justify="left", wraplength=rong - 10).pack(side="left", fill="x")
+                tk.Frame(cur, bg=VIEN, height=1).pack(fill="x", pady=(2, 4))
+            elif loai == "doan":
+                tk.Label(cur, text=b["van_ban"], font=PHONG["thuong"], bg=THE, fg=CHU, anchor="w", justify="left", wraplength=rong).pack(fill="x", anchor="w", pady=3)
+            elif loai == "cong_thuc":
+                if b.get("ghi"):
+                    tk.Label(cur, text=b["ghi"], font=PHONG["nho_dam"], bg=THE, fg=MO, anchor="w").pack(anchor="w", pady=(6, 0))
+                hang = tk.Frame(cur, bg=THE)
+                hang.pack(fill="x", anchor="w", padx=(18, 0))
+                self._khoi_toan(hang, b["latex"], THE, rong - 24, 15)
+            elif loai == "bang":
+                if b.get("tieu_de"):
+                    tk.Label(cur, text=b["tieu_de"], font=PHONG["nho_dam"], bg=THE, fg=MO, anchor="w").pack(fill="x", pady=(8, 4))
+                self._luoi_bang(cur, b, padx=0)
+            elif loai == "ket_luan":
+                h = tk.Frame(cur, bg=TOT_N)
+                h.pack(fill="x", pady=(6, 4))
+                tk.Frame(h, bg=TOT, width=4).pack(side="left", fill="y")
+                noi = tk.Frame(h, bg=TOT_N)
+                noi.pack(side="left", fill="x", expand=True, padx=12, pady=7)
+                van = b.get("van_ban") or ""
+                if van:
+                    tk.Label(noi, text="⇒ " + van, font=PHONG["dam"], bg=TOT_N, fg=TOT, anchor="w", justify="left", wraplength=rong - 36).pack(anchor="w")
+                if b.get("latex"):
+                    self._khoi_toan(noi, b["latex"], TOT_N, rong - 36, 16)
+            elif loai == "dap_so":
+                tk.Frame(trang, bg=VIEN, height=1).pack(fill="x", pady=(16, 8))
+                h = tk.Frame(trang, bg=TOT_N, highlightthickness=2, highlightbackground=TOT)
+                h.pack(fill="x", pady=(0, 4))
+                noi = tk.Frame(h, bg=TOT_N)
+                noi.pack(fill="x", padx=18, pady=12)
+                tk.Label(noi, text="ĐÁP SỐ", font=PHONG["muc"], bg=TOT_N, fg=TOT).pack(anchor="w", pady=(0, 4))
+                if b.get("van_ban"):
+                    tk.Label(noi, text=b["van_ban"], font=PHONG["muc"], bg=TOT_N, fg=CHU, anchor="w", justify="left", wraplength=rong - 50).pack(anchor="w", pady=2)
+                if b.get("latex"):
+                    self._khoi_toan(noi, b["latex"], TOT_N, rong - 50, 19)
+
+    def _van_ban_loi_giai(self):
+        from . import loi_giai
+
+        kq = self.ket_qua_cuoi or {}
+        return loi_giai.van_ban(kq.get("loi_giai") or [])
+
+    def sao_chep_loi_giai(self):
+        self.clipboard_clear()
+        self.clipboard_append(self._van_ban_loi_giai())
+        self.nhan_tt.configure(text="Đã sao chép lời giải chi tiết vào clipboard.")
+
+    def luu_loi_giai(self):
+        if not (self.ket_qua_cuoi or {}).get("loi_giai"):
+            messagebox.showinfo("Lưu lời giải", "Chưa có lời giải. Hãy giải một bài toán trước.")
+            return
+        d = filedialog.asksaveasfilename(defaultextension=".txt", initialfile=f"cau{self.cau['id']}_loi_giai.txt", filetypes=[("Văn bản", "*.txt")])
+        if d:
+            with open(d, "w", encoding="utf-8") as f:
+                f.write(self._van_ban_loi_giai())
 
     def _ve_do_thi(self, kq):
         self.dt.xoa()
         ds = kq.get("anh") or []
-        self.tab.dat_ten(1, f"Đồ thị ({len(ds)})" if ds else "Đồ thị")
+        self.tab.dat_ten(2, f"Đồ thị ({len(ds)})" if ds else "Đồ thị")
         if not ds:
             self._thong_bao_trong(self.dt.inner, "Không có đồ thị", "Đồ thị chỉ được vẽ với bài toán 1–2 biến hoặc khi so sánh tốc độ hội tụ.")
             return
@@ -1250,6 +1371,8 @@ class UngDung(tk.Tk):
                 dong.append(f"  {m['nhan']}: {gt}")
                 if m["bang"]:
                     dong += ["    " + " | ".join(map(str, r)) for r in [m["bang"]["tieu_de"]] + m["bang"]["dong"]]
+        if kq.get("loi_giai"):
+            dong += ["", "LỜI GIẢI CHI TIẾT", "-" * 60, self._van_ban_loi_giai()]
         dong += ["", "CÁC BƯỚC LẶP", "-" * 60, kq.get("log", "")]
         with open(d, "w", encoding="utf-8") as f:
             f.write("\n".join(dong))

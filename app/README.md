@@ -20,7 +20,7 @@ Hoặc bấm đúp `Chay_app.command` (tự cài lần đầu rồi mở app).
 
 ## Giao diện
 
-Thanh tiêu đề gradient · danh sách 18 câu bên trái · biểu mẫu dạng thẻ ở giữa · kết quả bên phải (3 tab *Kết quả · Đồ thị · Các bước lặp*).
+Thanh tiêu đề gradient · danh sách 18 câu bên trái · biểu mẫu dạng thẻ ở giữa · kết quả bên phải (4 tab *Kết quả · Lời giải chi tiết · Đồ thị · Các bước lặp*).
 Kéo thanh chia cột (⋮) để đổi độ rộng; các vùng cuộn có thanh cuộn to, nắm kéo được bằng chuột (bấm vào rãnh để cuộn từng trang).
 
 ## Nhập đề bài
@@ -69,8 +69,8 @@ Newton ràng buộc, hàm chắn, và bảng liệt kê tập hoạt của KKT. 
 | nhân | `2x1`, `x1x2`, `x1*x2` |
 
 **⌘/Ctrl + Enter** giải bài toán.
-Giải chạy ở tiến trình nền (có nút **Huỷ**, giới hạn 180 giây). Kết quả có 3 tab: *Kết quả* (công thức, bảng),
-*Đồ thị*, *Các bước lặp* (toàn bộ bảng đơn hình/Beale/Newton…, sao chép hoặc lưu .txt). Menu *Tệp → Lưu kết quả* ghi ra tệp văn bản.
+Giải chạy ở tiến trình nền (có nút **Huỷ**, giới hạn 180 giây). Kết quả có 4 tab: *Kết quả* (công thức, bảng),
+*Lời giải chi tiết* (xem mục bên dưới), *Đồ thị*, *Các bước lặp* (toàn bộ bảng đơn hình/Beale/Newton…, sao chép hoặc lưu .txt). Menu *Tệp → Lưu kết quả* ghi ra tệp văn bản.
 Dữ liệu nhập của từng câu được nhớ lại ở lần mở sau (`~/.toiuu_hoa_trang_thai.json`).
 
 * Biến được sắp theo thứ tự tự nhiên: `x1, x2, …, x10` hoặc `x, y, z`. Vectơ (x⁰, …) nhập theo thứ tự đó.
@@ -79,7 +79,7 @@ Dữ liệu nhập của từng câu được nhớ lại ở lần mở sau (`~
 
 ## Mục "Đề thi" — giải dạng bài kiểm tra, có đáp án
 
-Nhóm đầu tiên của thanh bên (nhãn ✎, Đ1–Đ5), làm theo các dạng trong đề thi thử (`bai KT.pdf`):
+Nhóm đầu tiên của thanh bên (nhãn ✎, Đ1–Đ14), làm theo các dạng trong đề thi thử, các đề kiểm tra và giáo trình QHTT tham khảo:
 
 | Mục | Dạng câu hỏi | Đáp án đưa ra |
 |---|---|---|
@@ -95,11 +95,37 @@ Nhóm đầu tiên của thanh bên (nhãn ✎, Đ1–Đ5), làm theo các dạn
 | Đ9 | QHTT: nghiệm, bài toán đối ngẫu (viết + giải), số/danh sách phương án cực biên, vô nghiệm / không giới nội | F*, (D), y*, đối ngẫu mạnh F* = W*, bảng đỉnh |
 | Đ10 | QHTT: một (hay nhiều) bước đơn hình từ cơ sở cho trước | biến vào/ra, tỉ số, cơ sở mới, x và F mới, bảng đơn hình từng bước |
 | Đ11 | "Điểm x có phải điểm KKT / nghiệm tối ưu không?" (có ràng buộc) | chấp nhận được?, ràng buộc hoạt, λ, μ, LICQ, lồi? ⇒ kết luận + đối chiếu SLSQP |
+| Đ12 | QHTT: "giải bằng phương pháp đơn hình" (phương pháp M hoặc hai pha, có thể xuất phát từ cơ sở / phương án cực biên cho trước), "lập và giải bài toán đối ngẫu" | đúng trình tự giáo trình: dạng chính tắc (ẩn phụ, đổi biến xⱼ ≤ 0 / tùy ý, đổi dấu bᵢ < 0) → dạng chuẩn (ẩn giả, hệ số ±M) → các bảng đơn hình (Δⱼ = αM + β tách hai dòng, ẩn vào/ra, λᵢ, phần tử trục) → x*, F* (phân số) → (D), cặp ràng buộc đối ngẫu, y* bằng độ lệch bù |
+| Đ13 | QHTT: lập bài toán đối ngẫu (cả dạng tổng quát xⱼ ≤ 0, tùy ý), chỉ ra các cặp ràng buộc đối ngẫu, "biết x* tối ưu, tìm nghiệm đối ngẫu" | (D), các cặp, hệ phương trình tối ưu theo định lý độ lệch bù yếu, y*, kiểm tra y* ∈ (D) và g(y*) = f(x*) (nếu không ⇒ x* không tối ưu) |
+| Đ14 | Tự luận "sử dụng điều kiện tối ưu KKT giải bài toán min f, gᵢ ≤ 0, hⱼ = 0" | lồi? Slater, hàm Lagrange, hệ KKT, bảng XÉT MỌI TRƯỜNG HỢP ràng buộc hoạt (nghiệm, nhân tử, loại/nhận), điểm KKT ⇒ nghiệm tối ưu + kiểm chứng SLSQP |
 
 Mọi đáp án đều được kiểm chứng độc lập (đại số chính xác, Brent, linprog + đối ngẫu, SLSQP nhiều điểm đầu). Khi
 phương pháp dừng ở x^k hơi khác nghiệm chính xác sau khi làm tròn, phần mềm nói rõ cả hai giá trị.
-Kiểm thử: `python3 -m unittest tests.test_de_thi` (đáp án của cả 9 câu trong đề số 1).
-Mã: `toiuu/de_thi.py` (bộ giải + `nhan_dang`), mô tả biểu mẫu trong `toiuu/mo_ta.py` (`CAU_DE_THI`).
+Kiểm thử: `python3 -m unittest tests.test_de_thi` (đáp án của cả 9 câu trong đề số 1) và `python3 -m unittest tests.test_de_thi_bo_sung`
+(Đ12–Đ14: 15 bài của giáo trình QHTT với cả phương pháp M và hai pha, đối ngẫu, KKT, các câu trong ảnh đề kiểm tra).
+Mã: `toiuu/de_thi.py` (bộ giải + `nhan_dang`), `toiuu/de_thi_mo_rong.py` (Đ6–Đ11), `toiuu/de_thi_bo_sung.py` (Đ12–Đ14),
+mô tả biểu mẫu trong `toiuu/mo_ta.py` (`CAU_DE_THI`).
+
+> Ghi chú về tài liệu tham khảo: ở ví dụ 3.2.6 (thuật toán hai pha) sách in nghiệm (14, 0, 16, 31, 0) — vectơ này không thoả ràng buộc 1;
+> nghiệm đúng là x = (0, 0, 16, 31, 14), f_min = 7 (sách đổi chỗ x₁ và x₅). Phần mềm cho nghiệm đúng.
+
+## Tab "Lời giải chi tiết"
+
+Sau mỗi lần giải, tab thứ hai là **bài làm viết như giấy thi**: khung **ĐỀ BÀI** ở đầu → **BÀI LÀM** gồm các *Bước* (lời văn "Ta có… nên…",
+công thức có **thay số**, bảng, câu kết "⇒ Vậy…" tô xanh) → khung **ĐÁP SỐ** ở cuối (nút *Sao chép* / *Lưu .txt*; trong chế độ dòng lệnh
+gõ `loigiai` hoặc `lg`; *Tệp → Lưu kết quả* cũng ghi kèm bài làm). Bài làm chạy lại đúng thuật toán của phần mềm nên số liệu khớp đáp án.
+
+* **Đ1, Đ7 (Gauss–Seidel, Gradient, Armijo, quán tính, Newton, DFP/BFGS):** Bước 1 đạo hàm riêng, Hessian, Sylvester (hàm toàn phương lồi?);
+  Bước 2 công thức lặp + điều kiện dừng; Bước 3 ba vòng đầu thay số từng thành phần (vd. `∂F/∂x₁(x⁰) = 4(2) − 2(3) + 4(1) = 6`,
+  `t₀ = ⟨g,g⟩/⟨Ag,g⟩ = 5065/84988`, Newton: ma trận Hessian và hướng dₖ, DFP/BFGS: Hₖ, vₖ, uₖ, Hₖ₊₁) rồi bảng mọi vòng; Bước 4 kết luận + nghiệm chính xác.
+* **Đ2, Đ3 (trắc nghiệm A–D):** từng bước kiểm tra như làm tay (khai triển det B, x_B = B⁻¹b từng thành phần, bảng Δⱼ; Ax = b từng dòng,
+  hạng các cột dương) rồi **đối chiếu từng đáp án** ✔/✘ và chọn đáp án mạnh nhất đúng.
+* **Đ4 (một biến trên [a, b]):** F′, F″ → bảng dấu F′ → nghiệm F′ = 0 → bảng biến thiên → bảng lát cắt vàng → so sánh cực trị ở biên.
+* **Đ5 (tự luận):** (a) g′, g″, lồi?, hàm Lagrange, hàm đối ngẫu, (D), KKT; (b) giải hệ KKT, loại các trường hợp biên, x*, f*.
+* **Đ8 Frank–Wolfe**, **Đ12–Đ14** (bảng đơn hình có tô phần tử trục / đối ngẫu + độ lệch bù / bảng xét mọi trường hợp KKT).
+* Các dạng/câu khác: ghép từ đề đã nhận dạng, các bảng lặp, các bước tính và kết luận.
+
+Công thức dài hơn khung được cuộn ngang thay vì bị cắt; chỉ số dưới các toán tử (`max_{λ∈ℝ, μ≥0}`, `Σ`, `inf_x`) được vẽ đủ.
 
 ## Các câu
 
@@ -170,13 +196,26 @@ Code gốc trong thư mục `code/` không bị thay đổi. Muốn dùng riêng
 Kiểm tra nhanh bản đã cài (không mở cửa sổ): `"/Applications/Giải Tối ưu hóa.app/Contents/MacOS/GiaiToiUu" --tu-kiem-tra`.
 Lần đầu mở trên máy khác, macOS có thể chặn vì app chưa được Apple công chứng: bấm chuột phải → Mở.
 
+## Bản Windows (.exe)
+
+Một tệp duy nhất `build_out_win\GiaiToiUu.exe` (~75 MB, không cần cài Python): bấm đúp để mở. Lần mở đầu mất vài giây để giải nén.
+Đóng gói lại sau khi sửa mã (trong thư mục `app\`):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File dong_goi\dong_goi_windows.ps1
+```
+
+Script tạo môi trường ảo sạch `.venv_win` (chỉ các gói trong `requirements.txt` + PyInstaller), build theo `dong_goi\GiaiToiUu_win.spec`
+rồi chạy tự kiểm tra (`GiaiToiUu.exe --tu-kiem-tra` ghi kết quả vào `build_out_win\tu_kiem_tra.txt`).
+Windows SmartScreen có thể cảnh báo vì tệp chưa được ký số: bấm *More info → Run anyway*.
+
 ## Chế độ dòng lệnh (giao diện kiểu terminal)
 
 Bấm nút **⌨ Dòng lệnh** ở góc phải thanh tiêu đề (hoặc menu *Xem*, hoặc phím **Ctrl+`**) để chuyển sang màn hình terminal nền tối;
 bấm **▣ Giao diện đồ hoạ** (hoặc gõ `gui`) để quay lại. Hai giao diện dùng chung biểu mẫu và bộ giải, nên chọn bài/nhập đề ở bên này
 thì bên kia cũng thấy.
 
-**Chọn bài (dễ nhất):** màn hình terminal mở ra là có sẵn **danh sách đánh số 1–30**. Gõ **số** rồi Enter, hoặc **bấm chuột vào dòng**.
+**Chọn bài (dễ nhất):** màn hình terminal mở ra là có sẵn **danh sách đánh số 1–33**. Gõ **số** rồi Enter, hoặc **bấm chuột vào dòng**.
 Cũng có thể gõ **từ khoá** (`newton`, `đối ngẫu`, `hai pha`): chỉ một bài khớp thì chọn luôn, nhiều bài thì liệt kê lại (giữ nguyên số).
 Nút **☰ Chọn bài** trên thanh trên cùng luôn mở lại danh sách. Sau khi chọn, màn hình hiện "Làm gì tiếp?" cũng đánh số: **1 = giải ngay ví dụ mẫu**.
 Muốn bỏ qua việc chọn: **dán nguyên văn câu hỏi** rồi Enter.
@@ -188,7 +227,7 @@ Muốn bỏ qua việc chọn: **dán nguyên văn câu hỏi** rồi Enter.
 | `dat <trường> <giá trị>` | điền một ô (ô danh sách: ngăn các dòng bằng `;`) |
 | `de <câu hỏi>` | dán nguyên văn câu hỏi (nhiều dòng được) → nhận dạng → điền → giải; dán thẳng đề không cần gõ `de` |
 | `nhandang <câu hỏi>`, `giai` | chỉ nhận dạng · giải dạng đang chọn (Ctrl+C để huỷ) |
-| `xem`, `buoc`, `log`, `dothi [n]`, `luu [tệp]` | in lại kết quả · bảng lặp · văn bản thô · mở đồ thị · lưu .txt |
+| `xem`, `loigiai` (`lg`), `buoc`, `log`, `dothi [n]`, `luu [tệp]` | in lại kết quả · lời giải chi tiết từng bước · bảng lặp · văn bản thô · mở đồ thị · lưu .txt |
 | `chu +/-`, `cls`, `gui`, `quit` | cỡ chữ · xoá màn hình · về giao diện đồ hoạ · đóng phần mềm |
 
 Gõ không dấu cũng được, `Tab` hoàn thành lệnh/tên ô, `↑ ↓` xem lại lệnh cũ, `Shift+Enter` xuống dòng trong khi gõ.

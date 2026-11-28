@@ -287,8 +287,10 @@ CAU_DE_THI = [
         "id": 100, "nhan_so": "✎", "nhom": NHOM_DE_THI, "ten": "Dán nguyên văn câu hỏi của đề",
         "khong_hop_de": True, "nut_nhan_dang": True,
         "ly_thuyet": "Gõ hoặc dán câu hỏi giống như trên đề (có thể bỏ dấu tiếng Việt, viết x1^2 thay cho x₁²). Hệ thống tự nhận dạng dạng bài "
-                     "(cực trị theo phương pháp chỉ định, giá trị sau k bước lặp, tính chất hàm / điểm dừng, QHTT: cơ sở / vectơ / đối ngẫu / bước đơn hình, hàm một biến trên đoạn, bài toán có ràng buộc, kiểm tra điểm KKT, tự luận Σ g(xᵢ)), "
-                     "điền sẵn vào biểu mẫu tương ứng để bạn kiểm tra lại, rồi giải và đưa ra ĐÁP ÁN kèm lời giải. "
+                     "(cực trị theo phương pháp chỉ định, giá trị sau k bước lặp, tính chất hàm / điểm dừng, QHTT: cơ sở / vectơ / bước đơn hình, "
+                     "giải QHTT bằng bảng đơn hình (phương pháp M, hai pha) kèm đối ngẫu, đối ngẫu & độ lệch bù, hàm một biến trên đoạn, bài toán có ràng buộc, "
+                     "giải bằng điều kiện KKT (xét các trường hợp), kiểm tra điểm KKT, tự luận Σ g(xᵢ)), "
+                     "điền sẵn vào biểu mẫu tương ứng để bạn kiểm tra lại, rồi giải và đưa ra ĐÁP ÁN; tab “Lời giải chi tiết” trình bày từng bước. "
                      "Bấm “Nhận dạng & mở biểu mẫu” để xem hệ thống đã hiểu đề thế nào, hoặc bấm thẳng “Giải bài toán”.",
         "truong": [van_ban_dai("de", "Câu hỏi", "Mỗi câu một lần. Với QHTT hãy xuống dòng cho từng ràng buộc. Ví dụ: xem các mẫu ở mục “Ví dụ mẫu”.")],
         "vi_du": [
@@ -322,6 +324,25 @@ CAU_DE_THI = [
                 "Sử dụng phương pháp Frank-Wolfe tìm cực tiểu hàm F(x) = (x1-2)^2 + (x2-1.5)^2 + x1x2/2 với ràng buộc\nx1 + x2 <= 5\n2x1 + x2 <= 9\nx1 + 3x2 <= 12\nx1, x2 >= 0\nx0 = (0,0), ε = 10^-4"}},
             {"ten": "Phần B (đề số 1): tự luận lồi / đối ngẫu / KKT", "gia_tri": {"de":
                 "Cho a là tháng sinh (a = 7), xét bài toán (P):\nf(x) = sum_{i=1}^n x_i ln(a + x_i) -> Min\nx1 + x2 + ... + xn = 1, xi >= 0\na) (P) có lồi không? Viết bài toán đối ngẫu và điều kiện KKT.\nb) Giải (P) với n = 2."}},
+            {"ten": "Đề KT — tự luận: giải bằng điều kiện KKT", "gia_tri": {"de":
+                "Sử dụng điều kiện tối ưu KKT giải bài toán\nMin F(x) = (x1 - 2)^2 + (x2 - 1)^2\nvới điều kiện:\nx1^2 - x2 <= 0\nx1 + x2 <= 4\nx1 >= 0, x2 >= 0"}},
+            {"ten": "Đề KT — tự luận: quy hoạch lồi bằng Frank–Wolfe (5 biến)", "gia_tri": {"de":
+                "Giải bài toán Qui hoạch lồi bằng phương pháp Frank-Wolfe\nMin F(x) = 2x1^2 + x2^2 + 3x3^2 - x1x2 - 2x1x3 + 2x2x3 - x2x3 + 10x1 + 9x2 - 26x3\n"
+                "x1 + x2 + x3 + x4 = 4\nx1 + 2x2 + x3 - x5 = 3\n2x1 + 2x2 + x3 - x5 <= 4\nxj >= 0, j = 1,2,...,5."}},
+            {"ten": "Đề KT — vectơ x* = (3; 0; 4; 1; 0; 0)", "gia_tri": {"de":
+                "Cho bài toán QHTT\nF(x) = x1 + x2 + x3 - 3x4 + 6x5 + 4x6 -> min\nx1 + x2 + 3x4 - x5 + 2x6 = 6\nx2 + x3 - x4 + 4x5 + x6 = 3\nx1 + x3 - 2x4 + x5 + 5x6 = 5\n"
+                "xj >= 0, j = 1,2,...,6.\nVector x* = (3; 0; 4; 1; 0; 0): A. cực biên  B. cực biên tối ưu  C. phương án  D. không phải phương án"}},
+            {"ten": "Giáo trình — giải QHTT bằng đơn hình, lập và giải đối ngẫu", "gia_tri": {"de":
+                "Cho bài toán quy hoạch tuyến tính sau\nf(x) = x1 + 2x2 + 3x3 + 3x4 -> max\n2x1 + x2 + x3 + 2x4 <= 20\nx1 + 2x2 + 3x3 + 4x4 = 18\n2x1 + x2 + 2x3 + x4 >= 16\n"
+                "xj >= 0 (j = 1,2,3,4)\na. Giải bài toán trên\nb. Hãy lập bài toán đối ngẫu của bài toán trên và giải bài toán đối ngẫu đó."}},
+            {"ten": "Giáo trình — thuật toán hai pha", "gia_tri": {"de":
+                "Giải quy hoạch tuyến tính bằng thuật toán hai pha\nf(x) = 2x1 + 6x2 - 5x3 + x4 + 4x5 -> min\nx1 - 4x2 + 2x3 - 5x4 + 9x5 = 3\nx2 - 3x3 + 4x4 - 5x5 = 6\nx2 - x3 + x4 - x5 = 1\nxj >= 0, j = 1,..,5"}},
+            {"ten": "Giáo trình — độ lệch bù: từ x* tìm nghiệm đối ngẫu", "gia_tri": {"de":
+                "Cho bài toán quy hoạch tuyến tính\nf(x) = x1 - 3x2 - 4x3 + x4 + 5x5 -> max\n2x1 + x2 - 3x3 + 2x4 = 30\nx2 - x3 + x4 - x5 = 23\n3x1 - 2x2 + x3 + x4 + 4x5 >= -10\n"
+                "xj >= 0; j = 1,2,3,4,5.\nBiết x* = (0, 0, 16, 39, 0) là phương án tối ưu. Lập bài toán đối ngẫu, chỉ ra các cặp ràng buộc đối ngẫu và dùng định lý độ lệch bù tìm phương án tối ưu của bài toán đối ngẫu."}},
+            {"ten": "Giáo trình — phương án cực biên ứng với cơ sở và ước lượng Δⱼ", "gia_tri": {"de":
+                "Cho bài toán QHTT\nf(x) = 3x1 + 2x2 + 5x3 - 2x4 -> min\nx1 + 7x3 - 3x4 = 7\nx2 - 2x3 + x4 = 1\n3x3 - x4 + x5 = 16\nxj >= 0, j = 1,2,3,4,5.\n"
+                "(a) Tìm phương án cực biên x ứng với cơ sở A3, A4, A5.\n(b) Đối với phương án cực biên x hãy tính các ước lượng Δj. Từ đó suy ra tính tối ưu của x."}},
         ],
     },
     {
@@ -482,6 +503,71 @@ CAU_DE_THI = [
             {"ten": "Điểm chấp nhận được nhưng không KKT", "gia_tri": {"loai": "min", "f": "(x_1-3)^2+(x_2-4)^2", "rang_buoc": ["x_1^2+x_2^2\\le 9"], "vecto_x": "(3, 0)"}},
             {"ten": "Điểm không chấp nhận được", "gia_tri": {"loai": "min", "f": "x_1^2+x_2^2", "rang_buoc": ["x_1+x_2\\ge 2"], "vecto_x": "(0, 0)"}},
             {"ten": "Ràng buộc không hoạt tại nghiệm (3, 4)", "gia_tri": {"loai": "min", "f": "(x_1-3)^2+(x_2-4)^2", "rang_buoc": ["x_1^2+x_2^2\\le 25", "x_1\\ge 0"], "vecto_x": "(3, 4)"}},
+        ],
+    },
+    # ------------------------------------------------ theo tài liệu tham khảo (giáo trình QHTT) và đề kiểm tra
+    {
+        "id": 112, "nhan_so": "Đ12", "nhom": NHOM_DE_THI, "ten": "QHTT: giải bằng bảng đơn hình (M / hai pha) + đối ngẫu",
+        "ly_thuyet": "Giải QHTT đúng như giáo trình: (1) đưa về dạng chính tắc (thêm ẩn phụ +xₙ₊ₖ cho ≤, −xₙ₊ₖ cho ≥; xⱼ ≤ 0 đổi xⱼ = −xⱼ′; xⱼ tùy ý đổi xⱼ = xⱼ′ − xⱼ″; "
+                     "đổi dấu dòng có bᵢ < 0); (2) tìm các cột đơn vị, thêm ẩn giả nếu thiếu — phương pháp M: hệ số +M (min) / −M (max), Δⱼ = αM + β ghi hai dòng; "
+                     "hoặc hai pha: pha 1 min Σ ẩn giả; (3) lập bảng đơn hình: Δⱼ = Σ(hệ số cơ bản)·aᵢⱼ − cⱼ; min tối ưu khi mọi Δⱼ ≤ 0 (max: Δⱼ ≥ 0); ẩn vào: Δ > 0 lớn nhất (max: Δ < 0 nhỏ nhất); "
+                     "ẩn ra: λᵢ = bᵢ/aᵢᵥ nhỏ nhất; (4) kết luận (ẩn giả > 0 ⇒ vô nghiệm; cột ≤ 0 ⇒ không bị chặn); (5) lập bài toán đối ngẫu, các cặp ràng buộc đối ngẫu và "
+                     "tìm y* bằng định lý độ lệch bù. Mọi phép tính bằng phân số chính xác; tab “Lời giải chi tiết” trình bày từng bảng như trên giấy.",
+        "truong": TRUONG_QHTT + [
+            chon("phuong_phap", "Phương pháp", [["M", "Phương pháp M (đánh thuế ẩn giả)"], ["hai_pha", "Thuật toán hai pha"]], "M"),
+            chon("dau_mac_dinh", "Ẩn không ghi ràng buộc dấu", [["khong_am", "≥ 0 (mặc định, như đề kiểm tra)"], ["tu_do", "tùy ý (dạng tổng quát trong giáo trình)"]], "khong_am"),
+            van_ban("bien_am", "Biến ≤ 0 (tuỳ chọn)", "Ví dụ: x_2 — hoặc nhập ràng buộc x_2 ≤ 0"),
+            van_ban("co_so", "Xuất phát từ cơ sở / phương án cực biên (tuỳ chọn)", "Ví dụ: A1, A2, A5  hoặc  (1, 4, 3, 0, 0, 0)"),
+            tick("doi_ngau", "Lập và giải bài toán đối ngẫu (độ lệch bù)", True)],
+        "vi_du": [
+            {"ten": "Giáo trình VD 2.2-1 / BT 2.1: min, phương pháp M", "gia_tri": {
+                "loai": "min", "f": "6x_1+3x_2+2x_3-3x_4", "rang_buoc": ["x_1+x_2+x_3-2x_4=4", "-x_1+x_4\\le 10", "2x_2+x_3-2x_4=12"], "bien_tu_do": "", "phuong_phap": "M", "doi_ngau": True}},
+            {"ten": "Giáo trình VD đối ngẫu 1 / BT 2.7: max có ≤, =, ≥", "gia_tri": {
+                "loai": "max", "f": "x_1+2x_2+3x_3+3x_4", "rang_buoc": ["2x_1+x_2+x_3+2x_4\\le 20", "x_1+2x_2+3x_3+4x_4=18", "2x_1+x_2+2x_3+x_4\\ge 16"], "bien_tu_do": "", "phuong_phap": "M", "doi_ngau": True}},
+            {"ten": "CHLH 2009: max, vế phải âm (−10)", "gia_tri": {
+                "loai": "max", "f": "x_1-3x_2-4x_3+x_4+5x_5", "rang_buoc": ["2x_1+x_2-3x_3+2x_4=30", "x_2-x_3+x_4-x_5=23", "3x_1-2x_2+x_3+x_4+4x_5\\ge -10"], "bien_tu_do": "", "phuong_phap": "M", "doi_ngau": True}},
+            {"ten": "Dạng chuẩn sẵn có (VD 2.3, max, 3 bảng)", "gia_tri": {
+                "loai": "max", "f": "-2x_1+6x_2+4x_3-2x_4+3x_5", "rang_buoc": ["x_1+2x_2+4x_3=52", "4x_2+2x_3+x_4=60", "3x_2+x_5=36"], "bien_tu_do": "", "phuong_phap": "M", "doi_ngau": True}},
+            {"ten": "Thuật toán hai pha (VD 3.2.6)", "gia_tri": {
+                "loai": "min", "f": "2x_1+6x_2-5x_3+x_4+4x_5", "rang_buoc": ["x_1-4x_2+2x_3-5x_4+9x_5=3", "x_2-3x_3+4x_4-5x_5=6", "x_2-x_3+x_4-x_5=1"], "bien_tu_do": "", "phuong_phap": "hai_pha", "doi_ngau": False}},
+            {"ten": "Xuất phát từ cơ sở {A1, A2, A5} (VD 3.2.3)", "gia_tri": {
+                "loai": "min", "f": "x_1-x_2+2x_3-2x_4-3x_6", "rang_buoc": ["x_1+x_3+x_4-x_6=2", "x_2+x_4+x_6=12", "4x_3+2x_4+x_5+3x_6=9"], "bien_tu_do": "", "phuong_phap": "M", "co_so": "A1, A2, A5", "doi_ngau": False}},
+            {"ten": "Vô nghiệm (VD 3.2.13: ẩn giả > 0)", "gia_tri": {
+                "loai": "min", "f": "2x_1-2x_2+3x_3", "rang_buoc": ["2x_1+2x_2-x_3\\le 1", "x_1-x_2-3x_3\\ge 1"], "bien_tu_do": "", "phuong_phap": "M", "doi_ngau": True}},
+        ],
+    },
+    {
+        "id": 113, "nhan_so": "Đ13", "nhom": NHOM_DE_THI, "ten": "QHTT: bài toán đối ngẫu, cặp ràng buộc đối ngẫu, độ lệch bù",
+        "ly_thuyet": "Lập bài toán đối ngẫu theo quy tắc: (P) max ⇒ (D) min (ràng buộc ≤ ↔ yᵢ ≥ 0, ≥ ↔ yᵢ ≤ 0, = ↔ yᵢ tùy ý; xⱼ ≥ 0 ↔ Σaᵢⱼyᵢ ≥ cⱼ, xⱼ ≤ 0 ↔ ≤ cⱼ, xⱼ tùy ý ↔ = cⱼ), "
+                     "(P) min ⇒ (D) max với các dấu ngược lại. Liệt kê các cặp ràng buộc đối ngẫu. Định lý độ lệch bù yếu: x*, y* cùng tối ưu ⇔ trong mỗi cặp, ràng buộc nào thoả chặt "
+                     "thì ràng buộc kia thoả dấu bằng ⇒ lập hệ phương trình tối ưu, giải ra y*, kiểm tra y* thuộc (D) và g(y*) = f(x*). Không nhập x* thì phần mềm tự giải (P).",
+        "truong": TRUONG_QHTT + [
+            chon("dau_mac_dinh", "Ẩn không ghi ràng buộc dấu", [["khong_am", "≥ 0 (mặc định)"], ["tu_do", "tùy ý (dạng tổng quát trong giáo trình)"]], "khong_am"),
+            van_ban("bien_am", "Biến ≤ 0 (tuỳ chọn)", "Ví dụ: x_2"),
+            vecto("vecto_x", "Phương án tối ưu x* của (P) (tuỳ chọn)", "", "Ví dụ: (3, 0, 5, 0) — để trống để phần mềm tự giải (P)", True)],
+        "vi_du": [
+            {"ten": "Giáo trình VD 1: x* = (3, 0, 5, 0) ⇒ y* = (0, 1, 0)", "gia_tri": {
+                "loai": "max", "f": "x_1+2x_2+3x_3+3x_4", "rang_buoc": ["2x_1+x_2+x_3+2x_4\\le 20", "x_1+2x_2+3x_3+4x_4=18", "2x_1+x_2+2x_3+x_4\\ge 16"], "bien_tu_do": "", "vecto_x": "(3, 0, 5, 0)"}},
+            {"ten": "CHLH 2009: x* = (0, 0, 16, 39, 0) ⇒ y* = (3, −5, 0)", "gia_tri": {
+                "loai": "max", "f": "x_1-3x_2-4x_3+x_4+5x_5", "rang_buoc": ["2x_1+x_2-3x_3+2x_4=30", "x_2-x_3+x_4-x_5=23", "3x_1-2x_2+x_3+x_4+4x_5\\ge -10"], "bien_tu_do": "", "vecto_x": "(0, 0, 16, 39, 0)"}},
+            {"ten": "Lập đối ngẫu dạng tổng quát: x₁ ≥ 0, x₂ ≤ 0, x₃, x₄ tùy ý", "gia_tri": {
+                "loai": "min", "f": "3x_1+2x_2-5x_3+x_4", "rang_buoc": ["4x_1-6x_2+5x_3-5x_4\\le 50", "7x_1+x_3+x_4=30", "2x_1+3x_2-5x_3\\ge -25", "x_1\\ge 0", "x_2\\le 0"],
+                "bien_tu_do": "", "dau_mac_dinh": "tu_do", "vecto_x": ""}},
+        ],
+    },
+    {
+        "id": 114, "nhan_so": "Đ14", "nhom": NHOM_DE_THI, "ten": "Tự luận: giải bài toán có ràng buộc bằng điều kiện KKT",
+        "ly_thuyet": "Dạng “Sử dụng điều kiện tối ưu KKT giải bài toán min f(x) với gᵢ(x) ≤ 0, hⱼ(x) = 0”. Lời giải: đưa về gᵢ ≤ 0; xét tính lồi (Hessian) và điều kiện Slater; "
+                     "lập hàm Lagrange L = f + Σλᵢgᵢ + Σμⱼhⱼ và hệ KKT (∇ₓL = 0, λᵢ ≥ 0, gᵢ ≤ 0, λᵢgᵢ = 0); XÉT MỌI TRƯỜNG HỢP tập ràng buộc hoạt S (λᵢ = 0 với i ∉ S), "
+                     "giải hệ, loại nghiệm vi phạm ràng buộc hoặc có λ < 0; bài toán lồi ⇒ điểm KKT là nghiệm tối ưu toàn cục. Nhập đủ mọi ràng buộc, kể cả x ≥ 0.",
+        "truong": [MIN_MAX, F_X, ds_cong_thuc("rang_buoc", "Ràng buộc", "Mỗi dòng một ràng buộc, kể cả x₁ ≥ 0, x₂ ≥ 0 nếu đề có")],
+        "vi_du": [
+            {"ten": "Đề kiểm tra: (x₁−2)² + (x₂−1)², x₁² − x₂ ≤ 0, x₁ + x₂ ≤ 4, x ≥ 0", "gia_tri": {
+                "loai": "min", "f": "(x_1-2)^2+(x_2-1)^2", "rang_buoc": ["x_1^2-x_2\\le 0", "x_1+x_2\\le 4", "x_1\\ge 0", "x_2\\ge 0"]}},
+            {"ten": "Có ràng buộc đẳng thức: x₁² + x₂² + x₃², x₁ + x₂ + x₃ = 3", "gia_tri": {
+                "loai": "min", "f": "x_1^2+x_2^2+x_3^2", "rang_buoc": ["x_1+x_2+x_3=3", "x_1\\ge 0", "x_2\\ge 0", "x_3\\ge 0"]}},
+            {"ten": "Nghiệm trong miền (không ràng buộc nào hoạt)", "gia_tri": {
+                "loai": "min", "f": "(x_1-1)^2+(x_2-1)^2", "rang_buoc": ["x_1+x_2\\le 4", "x_1\\ge 0", "x_2\\ge 0"]}},
         ],
     },
 ]

@@ -112,7 +112,9 @@ class NhanDang(unittest.TestCase):
     def test_tat_ca_cau_hoi_mau_nhan_dang_va_giai(self):
         c100 = next(c for c in mo_ta.CAU if c["id"] == 100)
         mong_doi = {"Câu 1": 101, "Câu 2": 102, "Câu 3": 101, "Câu 4": 104, "Câu 5": 103, "Câu 6": 101, "Câu 7": 101, "Câu 8": 101, "Phần B": 105,
-                    "Mở rộng: giá trị sau": 107, "Mở rộng: hàm có lồi": 106, "Mở rộng: QHTT — nghiệm": 109, "Mở rộng: một bước": 110, "Mở rộng: điểm x": 111, "Mở rộng: Frank": 108}
+                    "Mở rộng: giá trị sau": 107, "Mở rộng: hàm có lồi": 106, "Mở rộng: QHTT — nghiệm": 112, "Mở rộng: một bước": 110, "Mở rộng: điểm x": 111, "Mở rộng: Frank": 108,
+                    "Đề KT — tự luận: giải bằng điều kiện KKT": 114, "Đề KT — tự luận: quy hoạch lồi": 108, "Đề KT — vectơ": 103,
+                    "Giáo trình — giải QHTT": 112, "Giáo trình — thuật toán hai pha": 112, "Giáo trình — độ lệch bù": 113, "Giáo trình — phương án cực biên ứng với cơ sở": 102}
         for vd in c100["vi_du"]:
             dang, gt, ghi, cb = de_thi.nhan_dang(vd["gia_tri"]["de"])
             khoa = next(k for k in mong_doi if vd["ten"].startswith(k))
@@ -248,7 +250,7 @@ class NhanDangMoRong(unittest.TestCase):
         self.assertEqual((d, gt["vecto_x"]), (111, "(1,1)"))
         self.assertEqual(gt["f"], "x1^2+x2^2")
         d, gt, _, _ = self.dang("Giải bài toán quy hoạch tuyến tính, viết bài toán đối ngẫu:\nF(x) = 40x1 + 30x2 + 50x3 -> max\n2x1 + x2 + 3x3 <= 100\nx1 + 2x2 + x3 <= 80\n3x1 + x2 + 2x3 <= 120\nxj >= 0")
-        self.assertEqual(d, 109)
+        self.assertEqual(d, 112)  # giải bằng bảng đơn hình + đối ngẫu (Đ12)
         d, gt, _, _ = self.dang("Cho QHTT\nF(x) = 40x1 + 30x2 + 50x3 -> max\n2x1 + x2 + 3x3 + x4 = 100\nx1 + 2x2 + x3 + x5 = 80\n3x1 + x2 + 2x3 + x6 = 120\nXuất phát từ cơ sở B = (A4, A5, A6), thực hiện một bước đơn hình: biến nào vào, biến nào ra?")
         self.assertEqual((d, gt["co_so"].replace(" ", "")), (110, "A4,A5,A6"))
 

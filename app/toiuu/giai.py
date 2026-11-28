@@ -82,7 +82,30 @@ class Ket:
             "canh_bao": [],
             "anh": [],
             "log": "",
+            "loi_giai": [],  # lời giải chi tiết từng bước (tab "Lời giải chi tiết"), xem toiuu/loi_giai.py
         }
+
+    # ---------- lời giải chi tiết: mỗi khối là một từ điển {"loai": muc|doan|cong_thuc|bang|ket_luan, ...}
+    def lg_muc(self, tieu_de):
+        """Mở một mục mới của lời giải (ví dụ 'Bước 1. Tính đạo hàm')."""
+        self.d["loi_giai"].append({"loai": "muc", "van_ban": str(tieu_de)})
+
+    def lg_doan(self, van_ban):
+        self.d["loi_giai"].append({"loai": "doan", "van_ban": str(van_ban)})
+
+    def lg_ct(self, latex_str, ghi=None):
+        """Một dòng công thức (LaTeX), có thể kèm lời ghi chú ngắn đứng trước."""
+        self.d["loi_giai"].append({"loai": "cong_thuc", "latex": latex_str, "ghi": ghi})
+
+    def lg_bang(self, tieu_de, cot, dong, kieu_dong=None, truc=None):
+        """Bảng (cùng cấu trúc với bảng ở tab Các bước lặp: truc = [dòng, cột] được tô vàng)."""
+        self.d["loi_giai"].append({
+            "loai": "bang", "tieu_de": str(tieu_de or ""), "cot": [str(c) for c in cot],
+            "dong": [[str(c) for c in r] for r in dong], "kieu_dong": dict(kieu_dong or {}),
+            "truc": list(truc) if truc else None})
+
+    def lg_ket_luan(self, van_ban=None, latex_str=None):
+        self.d["loi_giai"].append({"loai": "ket_luan", "van_ban": van_ban, "latex": latex_str})
 
     def bai_toan(self, latex_str, nhan=None):
         self.d["bai_toan"].append({"nhan": nhan, "latex": latex_str})
@@ -1162,4 +1185,10 @@ def chay(ma_cau, du_lieu):
                 "chi_tiet": traceback.format_exc()}
     ket.d["log"] = bo_dem.getvalue()
     ket.d["buoc"] = nhat_ky.lay()
+    try:  # bài làm: ĐỀ BÀI + các bước (riêng của dạng, hoặc dựng từ bảng lặp) + ĐÁP SỐ
+        from . import loi_giai
+
+        ket.d["loi_giai"] = loi_giai.hoan_thien(ket.d, du_lieu)
+    except Exception:  # noqa: BLE001
+        ket.d["loi_giai"] = []
     return ket.d

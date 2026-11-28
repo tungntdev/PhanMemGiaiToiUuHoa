@@ -186,11 +186,49 @@ def dinh_dang_buoc(kq, toi_da=GIOI_HAN_DONG):
     return ra
 
 
+def dinh_dang_loi_giai(kq, cot=100):
+    """Bài làm (ĐỀ BÀI → các bước → ĐÁP SỐ) -> dòng có màu."""
+    khoi = kq.get("loi_giai") or []
+    if not khoi:
+        return [L("(chưa có lời giải chi tiết — hãy  giai  trước)", "dim")]
+    ra = []
+    for b in khoi:
+        loai = b.get("loai")
+        if loai == "de":
+            ra += [L("┌─ ĐỀ BÀI " + "─" * max(4, cot - 14), "head")]
+            for d_ in b["dong"]:
+                t = d_.get("van_ban") or ht.latex_sang_van_ban(d_.get("latex") or "")
+                ra += [L("│ " + x, "dim") for x in _bao(t, cot - 4, "", "  ")]
+            ra += [L("└" + "─" * max(4, cot - 4), "head"), L(""), L("BÀI LÀM", "head")]
+        elif loai == "muc":
+            ra += [L(""), L("■ " + b["van_ban"], "head")]
+        elif loai == "doan":
+            ra += [L(d) for d in _bao(b["van_ban"], cot - 2, "", "  ")]
+        elif loai == "cong_thuc":
+            t = ((b["ghi"] + ":  ") if b.get("ghi") else "") + ht.latex_sang_van_ban(b.get("latex") or "")
+            ra += [L(d, "dam") for d in _bao(t, cot - 6, "    ", "      ")]
+        elif loai == "bang":
+            if b.get("tieu_de"):
+                ra += [L("  " + b["tieu_de"], "dim")]
+            ra += ve_bang([str(c).replace(chr(10), " ") for c in b["cot"]], b["dong"], b.get("kieu_dong"), tuple(b["truc"]) if b.get("truc") else None)
+        elif loai in ("ket_luan", "dap_so"):
+            t = b.get("van_ban") or ""
+            if b.get("latex"):
+                t = (t + "  " if t else "") + ht.latex_sang_van_ban(b["latex"])
+            if loai == "dap_so":
+                ra += [L(""), L("╔═ ĐÁP SỐ " + "═" * max(4, cot - 14), "ok")] + [L("║ " + x, "ok") for x in _bao(t, cot - 4, "", "  ")] + [L("╚" + "═" * max(4, cot - 4), "ok")]
+            else:
+                ra += [L(d, "ok") for d in _bao("⇒ " + t, cot - 2, "", "  ")]
+    return ra
+
+
 def van_ban_day_du(kq, ten=""):
     """Toàn bộ kết quả + các bước + log dưới dạng chữ thuần (để lưu tệp)."""
     dong = [ten, "=" * 70] if ten else []
     dong += ["".join(t for t, _ in d) for d in dinh_dang_ket_qua(kq, 110)]
     if kq.get("ok"):
+        if kq.get("loi_giai"):
+            dong += ["", "LỜI GIẢI CHI TIẾT", "-" * 70] + ["".join(t for t, _ in d) for d in dinh_dang_loi_giai(kq, 110)]
         dong += ["", "CÁC BƯỚC LẶP", "-" * 70] + ["".join(t for t, _ in d) for d in dinh_dang_buoc(kq)]
     dong += ["", "VĂN BẢN THÔ", "-" * 70, kq.get("log", "")]
     return "\n".join(dong)
@@ -219,6 +257,7 @@ LỆNH   (gõ không dấu cũng được · Tab hoàn thành · ↑/↓ lịch 
   Giải & xem kết quả
     giai                  giải bài đang chọn  (Ctrl+C để huỷ khi đang chạy)
     xem · buoc · log      in lại kết quả · bảng các bước lặp · văn bản thô
+    loigiai (lg)          lời giải chi tiết từng bước (công thức, thay số, bảng đơn hình, kết luận)
     dothi [số]            liệt kê / mở đồ thị       luu [đường dẫn]   lưu kết quả ra tệp .txt
 
   Khác
@@ -865,6 +904,8 @@ class ManHinhLenh(tk.Frame):
         self.in_ra("")
         if kq.get("ok"):
             muc = []
+            if kq.get("loi_giai"):
+                muc.append(("loigiai", "xem LỜI GIẢI CHI TIẾT từng bước"))
             if kq.get("buoc"):
                 muc.append(("buoc", "xem các bước lặp dạng bảng"))
             if kq.get("log"):
@@ -893,6 +934,11 @@ class ManHinhLenh(tk.Frame):
         kq = self._kq()
         if kq:
             self.in_cac(dinh_dang_buoc(kq))
+
+    def _l_loigiai(self, doi):
+        kq = self._kq()
+        if kq:
+            self.in_cac(dinh_dang_loi_giai(kq, self._cot()))
 
     def _l_log(self, doi):
         kq = self._kq()
@@ -986,6 +1032,7 @@ for _ham, _ten in {
     "_l_giai": ("giai", "run", "solve"),
     "_l_xem": ("xem", "show"),
     "_l_buoc": ("buoc", "steps"),
+    "_l_loigiai": ("loigiai", "lg", "chitiet", "solution"),
     "_l_log": ("log",),
     "_l_dothi": ("dothi", "plot"),
     "_l_luu": ("luu", "save"),

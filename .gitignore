@@ -1,0 +1,3 @@
+﻿# bản build Windows (tệp .exe ~80 MB) và môi trường ảo dùng để build
+app/.venv_win/
+app/build_out_win/

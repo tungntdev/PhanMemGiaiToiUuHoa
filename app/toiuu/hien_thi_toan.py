@@ -38,18 +38,28 @@ def _ppm(rgb):
 def ve_latex(latex, co_chu=14, dpi=110, mau="black", nen="white"):
     """Vẽ công thức LaTeX -> (dữ liệu PPM, rộng, cao). Ném ngoại lệ nếu mathtext không hiểu."""
     mt = sua_cho_mathtext(latex)
+    # Vẽ lên khung thật rộng rồi CẮT theo điểm ảnh có nét chữ: cách đo kích thước của mathtext
+    # thiếu phần chỉ số dưới các toán tử (max_{…}, Σ, inf_x …) nên cắt theo ước lượng sẽ mất nét.
+    fig_w = max(400, int(len(mt) * co_chu * dpi / 72 * 0.9) + 200)
+    fig_h = int(co_chu * dpi / 72 * 6) + 120
     fig = Figure(dpi=dpi, facecolor=nen)
+    fig.set_size_inches(fig_w / dpi, fig_h / dpi)
     canvas = FigureCanvasAgg(fig)
-    t = fig.text(0, 0, f"${mt}$", fontsize=co_chu, color=mau)
+    fig.text(40 / fig_w, 0.5, f"${mt}$", fontsize=co_chu, color=mau, va="center")
     canvas.draw()
-    bb = t.get_window_extent()
+    rgba = np.asarray(canvas.buffer_rgba())
+    rgb = rgba[:, :, :3]
+    nen_rgb = rgb[0, 0]
+    khac = np.any(np.abs(rgb.astype(int) - nen_rgb.astype(int)) > 12, axis=2)
+    ys, xs = np.where(khac)
+    if len(xs) == 0:
+        raise ValueError("công thức rỗng")
     le = 6
-    w, h = int(np.ceil(bb.width)) + 2 * le, int(np.ceil(bb.height)) + 2 * le + 6
-    fig.set_size_inches(w / dpi, h / dpi)
-    t.set_position((le / w, (le + 3) / h))
-    canvas.draw()
-    rgb = np.asarray(canvas.buffer_rgba())[:, :, :3]
-    return _ppm(rgb)
+    x0, x1 = max(xs.min() - le, 0), min(xs.max() + le + 1, fig_w)
+    y0, y1 = max(ys.min() - le, 0), min(ys.max() + le + 1, fig_h)
+    if x1 - x0 >= fig_w - 2:  # có thể bị cắt ở mép phải: vẽ lại trên khung rộng gấp đôi
+        raise ValueError("công thức quá dài để vẽ")
+    return _ppm(rgb[y0:y1, x0:x1])
 
 
 def png_sang_ppm(b64, max_w=700):
@@ -71,7 +81,8 @@ _KY_HIEU = {
     r"\omega": "ω", r"\Delta": "Δ", r"\nabla": "∇", r"\partial": "∂", r"\sum": "Σ", r"\langle": "⟨",
     r"\rangle": "⟩", r"\in": "∈", r"\to": "→", r"\iff": "⇔", r"\ldots": "…", r"\dots": "…",
     r"\hat": "^", r"\mathbb{R}": "ℝ", r"\Rightarrow": "⇒", r"\Leftrightarrow": "⇔", r"\rightarrow": "→", r"\neq": "≠",
-    r"\forall": "∀", r"\exists": "∃", r"\Leftarrow": "⇐",
+    r"\forall": "∀", r"\exists": "∃", r"\Leftarrow": "⇐", r"\leftrightarrow": "↔", r"\min": "min", r"\max": "max",
+    r"\arg": "arg", r"\cdots": "⋯",
 }
 
 
@@ -86,11 +97,37 @@ def _gon(a):
     return a if re.fullmatch(r"[\w.\-₀-₉⁰-⁹]*", a) and "-" not in a[1:] else f"({a})"
 
 
+def _nhom(s, i):
+    """Nhóm {…} bắt đầu ở s[i] (cân ngoặc) -> (nội dung, vị trí sau dấu } đóng) hoặc None."""
+    if i >= len(s) or s[i] != "{":
+        return None
+    sau = 0
+    for j in range(i, len(s)):
+        sau += (s[j] == "{") - (s[j] == "}")
+        if sau == 0:
+            return s[i + 1:j], j + 1
+    return None
+
+
+def _frac_can_bang(s):
+    """\frac{A}{B} với A, B có ngoặc lồng nhau -> (A)/(B) (xử lý từ ngoài vào trong)."""
+    while True:
+        i = s.find("\frac")
+        if i < 0:
+            return s
+        a = _nhom(s, i + 5)
+        b = _nhom(s, a[1]) if a else None
+        if not (a and b):
+            return s.replace("\frac", "", 1)
+        s = s[:i] + "(" + a[0] + ")/(" + b[0] + ")" + s[b[1]:]
+
+
 def latex_sang_van_ban(s):
     s = s or ""
     s = re.sub(r"\\(left|right)\s*(?=[(\[|.{\\])", "", s)
-    s = re.sub(r"\\left|\\right", "", s)
-    s = re.sub(r"\\(;|,|!|:|quad|qquad)", " ", s)
+    s = re.sub(r"\\left(?![a-zA-Z])|\\right(?![a-zA-Z])", "", s)
+    s = s.replace(r"\|", "‖")
+    s = re.sub(r"\\[;,!:]|\\(?:quad|qquad)(?![a-zA-Z])", " ", s)
     # ma trận và cases
     def mat(m):
         hang = [" ".join(c.strip() for c in r.split("&")) for r in m.group(2).split(r"\\")]
@@ -101,6 +138,7 @@ def latex_sang_van_ban(s):
     s = s.replace(r"\mathbb{R}", "ℝ")
     s = s.replace(r"\ ", " ").replace(r"\{", "{").replace(r"\}", "}")
     s = re.sub(r"\\(?:operatorname|mathrm|text|mathbb|mathbf)\{([^{}]*)\}", r"\1", s)
+    s = _frac_can_bang(s)
     # các cấu trúc trong cùng, lặp đến khi hết
     for _ in range(12):
         cu = s
